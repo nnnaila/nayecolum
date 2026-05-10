@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Noizura // Silver Frost Ethereal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Quicksand:wght@400;700&family=Italiana&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --c-wine: #2a1b2e;
+            --c-silver: #d1d9e0;
+            --c-silver-dark: #a5b1bd;
+            --c-void: #0d0b12;
+            --c-plum: #1a1620;
+            --c-text: #e0dce3;
+            --glass: rgba(15, 12, 20, 0.92);
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        @keyframes breathe {
+            0% { transform: scale(1); filter: drop-shadow(0 0 15px rgba(209, 217, 224, 0.2)); }
+            50% { transform: scale(1.02); filter: drop-shadow(0 0 25px rgba(209, 217, 224, 0.4)); }
+            100% { transform: scale(1); filter: drop-shadow(0 0 15px rgba(209, 217, 224, 0.2)); }
+        }
+
+        body {
+            background-color: var(--c-void);
+            background-image: radial-gradient(var(--c-wine) 1px, transparent 1px);
+            background-size: 30px 30px;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            font-family: 'Quicksand', sans-serif;
+            overflow: hidden;
+            color: var(--c-text);
+            position: relative;
+        }
+
+        #snow-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .main-deck {
+            width: 1350px;
+            height: 85vh;
+            display: grid;
+            grid-template-columns: 320px 1fr 380px;
+            gap: 25px;
+            padding: 20px;
+            align-items: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* --- ANIMACIONES DE LAS COLUMNAS --- */
+        .col-left { animation: float 6s ease-in-out infinite; }
+        .col-center { animation: float 8s ease-in-out infinite; animation-delay: 1s; }
+        .col-right { animation: float 7s ease-in-out infinite; animation-delay: 0.5s; }
+
+        .profile-area {
+            position: relative;
+            height: 380px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            margin-bottom: 10px;
+        }
+
+        .render-float {
+            position: absolute;
+            top: 0; width: 100%; height: 300px;
+            background: url('https://u.cubeupload.com/zmonochrome/rgf.png') center bottom no-repeat;
+            background-size: contain;
+            z-index: 1;
+            animation: breathe 5s ease-in-out infinite;
+            -webkit-mask-image: linear-gradient(to bottom, black 85%, transparent 100%);
+            mask-image: linear-gradient(to bottom, black 85%, transparent 100%);
+        }
+
+        .profile-text { z-index: 2; text-align: center; width: 100%; }
+        .profile-text h2 { font-family: 'Italiana'; font-size: 36px; margin: 0; color: var(--c-silver); letter-spacing: 2px; }
+        .profile-text p { font-size: 9px; letter-spacing: 1px; opacity: 0.7; margin: 5px 0 15px; color: #fff; }
+
+        .box {
+            background: var(--glass);
+            border: 1px solid var(--c-wine);
+            border-radius: 25px;
+            padding: 20px;
+            box-shadow: 6px 6px 0px var(--c-wine);
+            position: relative;
+            margin-bottom: 20px;
+            transition: 0.4s;
+        }
+        .box:hover { border-color: var(--c-silver-dark); transform: scale(1.01); }
+
+        .label {
+            position: absolute; top: -10px; left: 20px;
+            background: var(--c-silver); color: var(--c-void);
+            padding: 3px 12px; border-radius: 10px;
+            font-family: 'Cinzel'; font-size: 9px; font-weight: bold;
+        }
+
+        .col-center {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+            gap: 15px;
+            height: 100%;
+        }
+
+        .gif-bubble {
+            background: var(--c-plum);
+            border: 1px solid var(--c-silver-dark);
+            border-radius: 25px;
+            padding: 10px;
+            transition: 0.5s;
+        }
+        .gif-bubble:hover { transform: rotate(2deg); border-color: #fff; }
+        .gif-bubble img { width: 100%; height: 100%; object-fit: cover; border-radius: 18px; opacity: 0.8; }
+
+        .fem-player {
+            background: linear-gradient(145deg, var(--c-plum), var(--c-void));
+            border: 1px solid var(--c-silver-dark);
+            border-radius: 35px;
+            padding: 20px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .btn-ctrl {
+            background: none; border: 1px solid rgba(209, 217, 224, 0.3);
+            color: var(--c-silver); width: 35px; height: 35px;
+            border-radius: 50%; cursor: pointer; transition: 0.3s;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .btn-ctrl:hover { border-color: #fff; box-shadow: 0 0 10px var(--c-silver); transform: translateY(-2px); }
+
+        .track-list { overflow-y: auto; flex: 1; padding-right: 5px; }
+        .track-item { 
+            background: rgba(255,255,255,0.02); border: 1px solid transparent; 
+            border-radius: 15px; padding: 10px; cursor: pointer; font-size: 11px; 
+            display: flex; gap: 10px; margin-bottom: 5px; transition: 0.3s;
+        }
+        .track-item:hover { background: rgba(209, 217, 224, 0.05); padding-left: 15px; }
+        .track-item.active { border-color: var(--c-silver); background: rgba(209, 217, 224, 0.1); }
+
+        .footer-log {
+            padding: 15px; font-size: 11px; line-height: 1.5;
+            border: 1px solid var(--c-silver-dark); border-radius: 20px;
+            background: var(--glass);
+        }
+    </style>
+</head>
+
+<body>
+
+<canvas id="snow-canvas"></canvas>
+
+<div class="main-deck">
+    <div class="col-left">
+        <div class="profile-area">
+            <div class="render-float"></div>
+            <div class="profile-text">
+                <h2>Noizura</h2>
+                <p>By the frost moon, the night shall be illuminated</p>
+            </div>
+        </div>
+        <div class="box">
+            <span class="label">Soul Count</span>
+            <div style="text-align:center;font-size:13px;color:var(--c-silver);">naye ⋆ XXII ⋆ animal lover ⋆ 222</div>
+        </div>
+        <div class="box">
+            <span class="label">Status</span>
+            <div style="font-size:10px;text-align:center;opacity:0.8;font-style:italic;">"Ah...! Without lightning to give warning... the sound of thunder is quite startling..."</div>
+        </div>
+    </div>
+
+    <div class="col-center">
+        <div class="gif-bubble"><img src="https://i.ibb.co/gZHL4jPx/col.gif"></div>
+        <div class="gif-bubble"><img src="https://i.ibb.co/nqwJ2ZZh/col1.gif"></div>
+        <div class="gif-bubble"><img src="https://i.ibb.co/0jZ87X7S/col3.gif"></div>
+        <div class="gif-bubble"><img src="https://i.ibb.co/rf3hvLGQ/col2.gif"></div>
+    </div>
+
+    <div class="col-right">
+        <div class="box" style="height:100%;display:flex;flex-direction:column;">
+            <span class="label">Frost Playlist</span>
+            <div class="fem-player">
+                <div class="track-info" id="current-track" style="font-family:'Italiana'; font-size:13px; margin-bottom:15px;">SELECCIONA UNA MELODÍA</div>
+                <div class="controls-row" style="display:flex; justify-content:center; gap:10px; margin-bottom:15px;">
+                    <button class="btn-ctrl" onclick="prevTrack()">❮❮</button>
+                    <button class="btn-ctrl" id="play-btn" onclick="togglePlay()" style="width:45px; height:45px; font-size:14px;">▶</button>
+                    <button class="btn-ctrl" onclick="nextTrack()">❯❯</button>
+                    <button class="btn-ctrl" onclick="stopTrack()">■</button>
+                </div>
+                <div class="progress-container" onclick="seek(event)" style="width:100%; height:4px; background:rgba(209,217,224,0.1); border-radius:10px; cursor:pointer;">
+                    <div class="progress-bar" id="p-bar" style="width:0%; height:100%; background:var(--c-silver); border-radius:10px;"></div>
+                </div>
+            </div>
+            <div class="track-list" id="track-list">
+                <div class="track-item" onclick="selectTrack(0)" data-url="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"><span>01</span> To The Stars</div>
+                <div class="track-item" onclick="selectTrack(1)" data-url="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3"><span>02</span> For The Love Of A Princess</div>
+                <div class="track-item" onclick="selectTrack(2)" data-url="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3"><span>03</span> Evenstar</div>
+                <div class="track-item" onclick="selectTrack(3)" data-url="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3"><span>04</span> Leaving Hogwarts</div>
+                <div class="track-item" onclick="selectTrack(4)" data-url="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3"><span>05</span> Newt Says Goodbye</div>
+                <div class="track-item" onclick="selectTrack(5)" data-url="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3"><span>06</span> Dragonheart Finale</div>
+                <div class="track-item" onclick="selectTrack(6)" data-url="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-7.mp3"><span>07</span> Murron's Burial</div>
+            </div>
+        </div>
+        <div class="footer-log">
+            <b style="color:var(--c-silver);font-family:'Cinzel';font-size:9px;">SYSTEM LOG</b><br>
+            I used to think I would forever be a stranger to this land — that the moon was my true "home." Now, I have an additional place to call home, and both my homes are now closer by.
+        </div>
+    </div>
+</div>
+
+<audio id="audio-engine" preload="auto"></audio>
+
+<script>
+    const audio = document.getElementById('audio-engine');
+    const playBtn = document.getElementById('play-btn');
+    const pBar = document.getElementById('p-bar');
+    const info = document.getElementById('current-track');
+    const items = document.querySelectorAll('.track-item');
+    let currentIdx = -1;
+
+    function selectTrack(idx) {
+        if (idx < 0 || idx >= items.length) return;
+        currentIdx = idx;
+        items.forEach(i => i.classList.remove('active'));
+        items[idx].classList.add('active');
+        audio.src = items[idx].getAttribute('data-url');
+        info.innerText = items[idx].innerText.replace(/^\d+\s/, '');
+        audio.play().then(() => playBtn.innerText = '||');
+    }
+
+    function togglePlay() {
+        if (currentIdx === -1) { selectTrack(0); return; }
+        if (audio.paused) { audio.play(); playBtn.innerText = '||'; } 
+        else { audio.pause(); playBtn.innerText = '▶'; }
+    }
+
+    function nextTrack() { selectTrack((currentIdx + 1) % items.length); }
+    function prevTrack() { selectTrack((currentIdx - 1 + items.length) % items.length); }
+    function stopTrack() { audio.pause(); audio.currentTime = 0; playBtn.innerText = '▶'; }
+    audio.ontimeupdate = () => { const pct = (audio.currentTime / audio.duration) * 100 || 0; pBar.style.width = pct + '%'; };
+    function seek(e) { const pct = e.offsetX / e.currentTarget.clientWidth; audio.currentTime = pct * audio.duration; }
+    audio.onended = () => nextTrack();
+
+    // PARTÍCULAS
+    const canvas = document.getElementById('snow-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    function init() {
+        canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+        particles = [];
+        for(let i=0; i<50; i++) particles.push({x:Math.random()*canvas.width, y:Math.random()*canvas.height, s:Math.random()*2+1, sp:Math.random()*1+0.5, type:'snow'});
+        for(let i=0; i<15; i++) particles.push({x:Math.random()*canvas.width, y:Math.random()*canvas.height, s:Math.random()*4+2, sp:Math.random()*0.4+0.2, type:'feather', o:Math.random()*5});
+    }
+    function draw() {
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        particles.forEach(p => {
+            ctx.fillStyle = 'rgba(209,217,224,0.4)'; ctx.beginPath();
+            if(p.type==='snow') ctx.arc(p.x, p.y, p.s, 0, Math.PI*2);
+            else { p.o+=0.01; p.x+=Math.sin(p.o)*0.5; ctx.ellipse(p.x, p.y, p.s, p.s/2, p.o, 0, Math.PI*2); }
+            ctx.fill(); p.y += p.sp; if(p.y>canvas.height) p.y=-10;
+        });
+        requestAnimationFrame(draw);
+    }
+    window.addEventListener('resize', init); init(); draw();
+</script>
+</body>
+</html>
